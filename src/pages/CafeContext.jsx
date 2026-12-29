@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
 import { api } from "../api";
+import { useAuth } from "./AuthContext";
 
 const CafeContext = createContext(null);
 
 export function CafeProvider({ children }) {
+  const { user } = useAuth();
   const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -13,33 +15,45 @@ export function CafeProvider({ children }) {
 
   const refresh = useCallback(async () => {
     try {
-      const [c, i, o] = await Promise.all([
+      const [c, i] = await Promise.all([
         api.getCategories(),
         api.getFoodItems(),
-        api.getOrders(),
       ]);
       setCategories(c);
       setItems(i);
-      setOrders(o);
+
+      if (user) {
+        try {
+          const o = await api.getOrders();
+          setOrders(o);
+        } catch (err) {
+          if (err.status !== 401 && err.status !== 403) {
+            setError("Backend-ku connect aagala: " + err.message);
+          }
+        }
+      } else {
+        setOrders([]);
+      }
       setError("");
     } catch (e) {
       setError("Backend-ku connect aagala: " + e.message);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     refresh();
   }, [refresh]);
 
-  // Orders-ah 5 seconds-ku oru thadava refresh pannum
+  // Orders-ah 5 seconds-ku oru thadava refresh pannum (logged-in users only)
   useEffect(() => {
+    if (!user) return;
     const id = setInterval(() => {
       api.getOrders().then(setOrders).catch(() => {});
     }, 5000);
     return () => clearInterval(id);
-  }, []);
+  }, [user]);
 
   // Categories
   const addCategory = async (cat) => {

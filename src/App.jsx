@@ -50,8 +50,8 @@ function AdminLayout() {
 
 function App() {
   return (
-    <CafeProvider>
-      <AuthProvider>
+    <AuthProvider>
+      <CafeProvider>
         <BrowserRouter>
           <Routes>
             <Route path="/menu" element={<CustomerMenu />} />
@@ -59,8 +59,8 @@ function App() {
             <Route path="/*" element={<AdminLayout />} />
           </Routes>
         </BrowserRouter>
-      </AuthProvider>
-    </CafeProvider>
+      </CafeProvider>
+    </AuthProvider>
   );
 }
 
