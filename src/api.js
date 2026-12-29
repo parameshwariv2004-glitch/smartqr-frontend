@@ -47,7 +47,14 @@ export const api = {
     request("/orders", { method: "POST", body: JSON.stringify(data) }),
   updateOrderStatus: (id, status) =>
     request(`/orders/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }),
+  closeTableBill: (table) =>
+    request(`/orders/bill/${encodeURIComponent(table)}`, { method: "POST" }),
 
-  // Reports
+  // Bills and reports
+  createBill: (data) =>
+    request("/bills", { method: "POST", body: JSON.stringify(data) }),
+  getBillReport: (period) => request(`/bills/report?period=${period}`),
+
+  // Old report (kept for reference)
   getReportSummary: () => request("/reports/summary"),
 };
